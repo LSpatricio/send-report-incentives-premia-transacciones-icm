@@ -248,6 +248,19 @@ def proceso_enviar_correo():
         """).df(),
             "RESUMEN TOTAL"
         )
+
+        html_resumen_plaza = generar_tabla_html(
+            consultar(con,"""
+        SELECT
+            PlazaID,
+            COUNT(*) AS Registros,
+        '$' || format('{:,.2f}', SUM(MontoIncentivo)) AS Total,
+        UnidadesAfiliadas
+        FROM datos
+        GROUP BY PlazaID, UnidadesAfiliadas
+        """).df(),
+            "RESUMEN POR PLAZA"
+        )
     else: 
         pass
     breakpoint()
