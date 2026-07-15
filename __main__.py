@@ -162,6 +162,42 @@ def consultar(con, sql_query):
     return con.execute(sql_query)
 
 
+def generar_tabla_html(df, titulo):
+    
+    encabezados = "".join(
+        f"<th style='font-weight: bold; border: 1px solid #000;padding: 2px 7px;white-space: nowrap; vertical-align: bottom;'>{col}</th>"
+        for col in df.columns
+    )
+
+    filas = ""
+
+    for _, row in df.iterrows():
+        filas += "<tr>"
+
+        for valor in row:
+            filas += f"<td style='border: 1px solid #000;padding: 2px 7px;;white-space: nowrap; vertical-align: bottom;'>{valor}</td>"
+
+        filas += "</tr>"
+
+    return f"""
+    <table style=' border-collapse: collapse;margin: 0 0 18px 0;'>
+        <thead>
+            <tr>
+                <th style='background: #83CAEB;text-align: center;font-weight: bold; border: 1px solid #000;padding: 2px 7px;white-space: nowrap; vertical-align: middle;' colspan="{len(df.columns)}">
+                    {titulo}
+                </th>
+            </tr>
+            <tr>
+                {encabezados}
+            </tr>
+        </thead>
+
+        <tbody>
+            {filas}
+        </tbody>
+    </table>
+    """
+
 # ======================
 # PROCESO DE EJECUCIÓN
 # ======================
@@ -198,10 +234,23 @@ def proceso_enviar_correo():
     registros_xlsx = consultar(con,"SELECT COUNT(*) as Registros FROM datos").fetchone()[0]
 
     if registros_xlsx > 0:
-        pass
+        html_resumen_total = generar_tabla_html(
+            consultar(con,"""
+        SELECT
+            'Transacciones Premia' as Descripcion,
+            Periodo,
+            TipoTransaccionID,
+            COUNT(*) AS Registros,
+        '$' || format('{:,.2f}', SUM(MontoIncentivo)) AS Total,
+        UnidadesAfiliadas
+        FROM datos
+        GROUP BY Descripcion,Periodo,TipoTransaccionID,UnidadesAfiliadas
+        """).df(),
+            "RESUMEN TOTAL"
+        )
     else: 
         pass
-    
+    breakpoint()
     to_list = split_emails(cfg.get("ToEmail", ""))
     cc_list = split_emails(cfg.get("CC", ""))
     footer  = cfg.get("Footer", "")
