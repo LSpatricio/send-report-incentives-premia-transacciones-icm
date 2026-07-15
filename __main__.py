@@ -297,7 +297,7 @@ def proceso_enviar_correo():
     body_base        = cfg.get("Body", "")
 
     subject = subject_base.replace("@INCENTIVO", incentive_name)
-    body_content = body_base.replace("@INCENTIVO", incentive_name).replace("@ARCHIVO", file_name)
+    body_content = body_base.replace("@INCENTIVO", incentive_name).replace("@ARCHIVO", file_name).replace("@CONTENIDO",contenido)
     body_html = f"{body_content}{footer}"
 
     attachments = [{
