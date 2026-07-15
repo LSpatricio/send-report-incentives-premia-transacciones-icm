@@ -243,9 +243,9 @@ def proceso_enviar_correo():
             TipoTransaccionID,
             COUNT(*) AS Registros,
         '$' || format('{:,.2f}', SUM(MontoIncentivo)) AS Total,
-        UnidadesAfiliadas
+        format('{:,.0f}', SUM(UnidadesAfiliadas)) AS UnidadesAfiliadas        
         FROM datos
-        GROUP BY Descripcion,Periodo,TipoTransaccionID,UnidadesAfiliadas
+        GROUP BY Descripcion,Periodo,TipoTransaccionID
         """).df(),
             "RESUMEN TOTAL"
         )
@@ -256,9 +256,9 @@ def proceso_enviar_correo():
             PlazaID,
             COUNT(*) AS Registros,
         '$' || format('{:,.2f}', SUM(MontoIncentivo)) AS Total,
-        UnidadesAfiliadas
+        format('{:,.0f}', SUM(UnidadesAfiliadas)) AS UnidadesAfiliadas        
         FROM datos
-        GROUP BY PlazaID, UnidadesAfiliadas
+        GROUP BY PlazaID
         """).df(),
             "RESUMEN POR PLAZA"
         )
