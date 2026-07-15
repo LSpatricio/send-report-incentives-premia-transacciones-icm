@@ -43,6 +43,7 @@ from urllib.error import HTTPError, URLError
 from datetime import datetime
 from base64 import b64decode
 import configparser
+import duckdb
 
 # ------------------------------- | LOAD DOTENV | -------------------------------
 
@@ -151,7 +152,7 @@ def get_latest_attachment(file_pattern):
     with open(latest_file, "rb") as f:
         file_bytes = f.read()
         
-    return file_name, file_bytes
+    return file_name, file_bytes, latest_file
 # ======================
 # PROCESO DE EJECUCIÓN
 # ======================
@@ -165,8 +166,10 @@ def proceso_enviar_correo():
     cfg = load_mail_config_ini(path_ini)
     
     patron_busqueda = cfg.get("FilePattern")
-    file_name, file_bytes = get_latest_attachment(patron_busqueda)
+    file_name, file_bytes, file_route = get_latest_attachment(patron_busqueda)
     
+    con = duckdb.connect()
+
 
     if not file_name:
         print("[✘] Proceso cancelado: No hay archivo adjunto para enviar.")
@@ -176,6 +179,13 @@ def proceso_enviar_correo():
     if not cfg:
         print("[✘] Proceso cancelado: Faltan parámetros de configuración.")
         return
+
+    con.execute(f"""
+    CREATE OR REPLACE VIEW datos AS
+    SELECT *
+    FROM read_xlsx('{file_route}')
+    """)
+
 
     to_list = split_emails(cfg.get("ToEmail", ""))
     cc_list = split_emails(cfg.get("CC", ""))
