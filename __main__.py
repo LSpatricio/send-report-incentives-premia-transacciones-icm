@@ -153,6 +153,15 @@ def get_latest_attachment(file_pattern):
         file_bytes = f.read()
         
     return file_name, file_bytes, latest_file
+
+# ======================
+# METODO CONSULTA INFO DUCKDB
+# ======================
+
+def consultar(con, sql_query):
+    return con.execute(sql_query)
+
+
 # ======================
 # PROCESO DE EJECUCIÓN
 # ======================
@@ -186,7 +195,13 @@ def proceso_enviar_correo():
     FROM read_xlsx('{file_route}')
     """)
 
+    registros_xlsx = consultar(con,"SELECT COUNT(*) as Registros FROM datos").fetchone()[0]
 
+    if registros_xlsx > 0:
+        pass
+    else: 
+        pass
+    
     to_list = split_emails(cfg.get("ToEmail", ""))
     cc_list = split_emails(cfg.get("CC", ""))
     footer  = cfg.get("Footer", "")
