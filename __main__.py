@@ -232,6 +232,7 @@ def proceso_enviar_correo():
     """)
 
     registros_xlsx = consultar(con,"SELECT COUNT(*) as Registros FROM datos").fetchone()[0]
+    contenido = ""
 
     if registros_xlsx > 0:
         html_resumen_total = generar_tabla_html(
@@ -261,6 +262,13 @@ def proceso_enviar_correo():
         """).df(),
             "RESUMEN POR PLAZA"
         )
+
+        contenido = f"""
+                {html_resumen_total}
+                <br><br>
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr valign="top"><td style="padding-right:28px;">
+                {html_resumen_plaza} </td></tr>    </table>               
+            """
     else: 
         pass
     breakpoint()
