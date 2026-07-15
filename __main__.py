@@ -283,7 +283,6 @@ def proceso_enviar_correo():
                     </p>
              """
         
-    breakpoint()
     to_list = split_emails(cfg.get("ToEmail", ""))
     cc_list = split_emails(cfg.get("CC", ""))
     footer  = cfg.get("Footer", "")
