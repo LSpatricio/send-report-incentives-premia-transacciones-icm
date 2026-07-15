@@ -270,7 +270,19 @@ def proceso_enviar_correo():
                 {html_resumen_plaza} </td></tr>    </table>               
             """
     else: 
-        pass
+        contenido = f"""
+                    <p style="color:#FF0000; font-weight:bold;">
+                        ⚠️ Alerta: Se ha generado un archivo vacío, favor de revisar la información directamente en ICM. ⚠️
+                    </p>
+
+                    <p style="color:#FF0000; font-weight:bold;">
+                        🆘 Para mayor apoyo, contacta al equipo de soporte:
+                        <a href="mailto:soporteicm@oxxo.com" style="color:#FF0000; font-weight:bold;">
+                            soporteicm@oxxo.com
+                        </a>. 🆘
+                    </p>
+             """
+        
     breakpoint()
     to_list = split_emails(cfg.get("ToEmail", ""))
     cc_list = split_emails(cfg.get("CC", ""))
